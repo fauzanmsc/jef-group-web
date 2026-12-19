@@ -36,18 +36,71 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props) {
   const path = "/" + ((await params).slug || []).join("/"),
-    name = pages[path.slice(1)];
-  const title =
-    path === "/"
-      ? "JEF Group • TikTok LIVE Creator Network & Creative Studio"
-      : name + " | JEF Group";
+    key = path.slice(1),
+    name = pages[key] || "Beranda",
+    [base, slug] = key.split("/");
+
+  const entry = groups[base]?.find((x) => x.slug === slug);
+  const service =
+    base === "bisnis" && slug
+      ? services.find((s) => s.slug === slug)
+      : undefined;
+  const unit = units[key];
+
+  const isHome = path === "/";
+  const title = isHome
+    ? "JEF Group | TikTok LIVE Creator Network & Creative Studio"
+    : `${name} | JEF Group`;
+
+  const description = isHome
+    ? "JEF Group (PT. Juara Entertainment Film) menghubungkan kreator dan brand melalui jaringan TikTok LIVE Entertainment, social commerce TikTok Shop, produksi studio kreatif, dan kolaborasi KOL."
+    : entry?.desc ||
+      service?.desc ||
+      unit?.summary ||
+      `${name} di JEF Group. Jelajahi program kreator TikTok LIVE, social commerce JSC, produksi studio kreatif, dan kolaborasi brand bersama PT. Juara Entertainment Film.`;
+
+  const ogSection = isHome
+    ? "TIKTOK LIVE ENTERTAINMENT"
+    : entry?.category ||
+      service?.tag ||
+      unit?.badge ||
+      (base && pages[base] ? pages[base] : "JEF GROUP");
+
+  const ogTitle = isHome ? "Kreator Tumbuh. Brand Melesat." : name;
+  const ogImageUrl =
+    "/api/og?" +
+    new URLSearchParams({
+      title: ogTitle,
+      section: ogSection,
+      desc: description,
+    }).toString();
+
   return {
     title,
-    description:
-      name +
-      " — Jelajahi program kreator TikTok LIVE, social commerce JSC, produksi studio kreatif, dan kolaborasi brand bersama PT. Juara Entertainment Film.",
+    description,
     alternates: { canonical: site ? site + path : undefined },
-    openGraph: { title, images: site ? [site + "/Kreator.webp"] : [] },
+    openGraph: {
+      title,
+      description,
+      siteName: "JEF Group",
+      locale: "id_ID",
+      type: entry ? "article" : "website",
+      url: site ? site + path : path,
+      images: [
+        {
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
+          alt: title,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImageUrl],
+    },
   };
 }
 
@@ -154,8 +207,8 @@ function Body({ path }: { path: string }) {
           <>
             <p>
               Di balik setiap siaran LIVE yang ramai dan kampanye brand yang
-              rapi, ada tim lintas fungsi — Agency, Business Development &
-              Creative, JSC, Human Capital, Finance serta Purchasing & GA — yang
+              rapi, ada tim lintas fungsi (Agency, Business Development &
+              Creative, JSC, Human Capital, Finance serta Purchasing & GA) yang
               saling menguatkan.
             </p>
             <section style={{ margin: "36px 0" }}>
@@ -215,7 +268,7 @@ function Body({ path }: { path: string }) {
     return (
       <>
         <p>
-          Empat pilar layanan JEF Group dirancang saling melengkapi — mulai dari
+          Empat pilar layanan JEF Group dirancang saling melengkapi, mulai dari
           pengembangan kreator TikTok LIVE, aktivasi penjualan TikTok Shop,
           produksi konten studio, hingga pengelolaan kampanye KOL.
         </p>
@@ -405,7 +458,7 @@ function Body({ path }: { path: string }) {
     return (
       <>
         <p>
-          Pilih jalur program yang sesuai dengan fokus kontenmu di TikTok — baik
+          Pilih jalur program yang sesuai dengan fokus kontenmu di TikTok, baik
           siaran langsung LIVE, ulasan produk TikTok Shop, maupun pengelolaan
           komunitas sub-agency.
         </p>
@@ -473,7 +526,7 @@ function Body({ path }: { path: string }) {
       <>
         <p>
           Kenali pimpinan dan para lead lintas divisi yang menggerakkan{" "}
-          {company.name} — mulai dari pendampingan kreator TikTok LIVE,
+          {company.name}, mulai dari pendampingan kreator TikTok LIVE,
           operasional TikTok Shop JSC, produksi Creative Studio, hingga
           kolaborasi brand.
         </p>

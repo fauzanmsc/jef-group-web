@@ -191,7 +191,7 @@ export const services: Service[] = [
     tag: "Marketing & Branding",
     desc: "Ubah pesan brand menjadi video pendek, aset kampanye, dan visual yang memikat.",
     longDesc:
-      "Tim Creative Studio JEF Group merancang produksi visual dan video yang dioptimalkan untuk layar vertikal maupun kampanye lintas kanal — mulai dari ideasi konsep, penulisan skrip, produksi studio, hingga pascaproduksi.",
+      "Tim Creative Studio JEF Group merancang produksi visual dan video yang dioptimalkan untuk layar vertikal maupun kampanye lintas kanal, mulai dari ideasi konsep, penulisan skrip, produksi studio, hingga pascaproduksi.",
     forWhom: [
       "Brand yang membutuhkan pasokan video pendek (TikTok, Reels, Shorts) secara konsisten",
       "Peluncuran produk baru yang memerlukan identitas visual dan aset publikasi lengkap",
@@ -228,7 +228,7 @@ export const services: Service[] = [
     tag: "Brand Campaign",
     desc: "Jangkau audiens yang tepat melalui kolaborasi terukur bersama kreator pilihan.",
     longDesc:
-      "Kami membantu brand merancang dan mengeksekusi kampanye KOL secara end-to-end — mulai dari pemetaan audiens, kurasi gaya penyampaian kreator, penyusunan brief yang efektif, hingga pemantauan tayang dan laporan.",
+      "Kami membantu brand merancang dan mengeksekusi kampanye KOL secara end-to-end, mulai dari pemetaan audiens, kurasi gaya penyampaian kreator, penyusunan brief yang efektif, hingga pemantauan tayang dan laporan.",
     forWhom: [
       "Brand yang ingin meningkatkan awareness dan pertimbangan beli di segmen spesifik",
       "Tim pemasaran yang membutuhkan satu pintu koordinasi untuk banyak kreator sekaligus",
@@ -242,7 +242,7 @@ export const services: Service[] = [
     ],
     steps: [
       "Jelaskan profil audiens sasaran, pesan utama, dan tindakan yang diharapkan dari kampanye.",
-      "Tinjau kecocokan gaya kreator dengan produk — termasuk cara demonstrasi dan interaksi komentar.",
+      "Tinjau kecocokan gaya kreator dengan produk, termasuk cara demonstrasi dan interaksi komentar.",
       "Sepakati konsep konten, jadwal unggahan, serta indikator pelaporan kampanye.",
     ],
     question: "Apakah brand harus sudah punya daftar kreator sendiri?",
@@ -280,7 +280,7 @@ export const units: Record<
     badge: "TikTok LIVE Network",
     headline: "Pendampingan terstruktur untuk kreator LIVE bertumbuh konsisten.",
     summary:
-      "FAMES Agency merupakan bagian dari jaringan TikTok LIVE JEF Group yang berfokus pada pengembangan talenta siaran langsung — membantu kreator menemukan ciri khas panggung, menjaga ritme tayang, dan membangun komunitas yang aktif.",
+      "FAMES Agency merupakan bagian dari jaringan TikTok LIVE JEF Group yang berfokus pada pengembangan talenta siaran langsung, membantu kreator menemukan ciri khas panggung, menjaga ritme tayang, dan membangun komunitas yang aktif.",
     focus: [
       "Pengembangan format hiburan, musik, talkshow, dan interaksi komunitas",
       "Penyusunan jadwal tayang yang realistis dan berkelanjutan",
@@ -328,7 +328,7 @@ export const units: Record<
     badge: "MCN & TAP • TikTok Shop",
     headline: "Jembatan konten produk antara kreator afiliasi dan seller TikTok Shop.",
     summary:
-      "JSC (JEF Social Commerce) menghubungkan kreator konten dengan brand dan seller melalui pendekatan social commerce yang terukur — mulai dari pemilihan produk yang relevan, dukungan sampel, hingga strategi video dan live selling.",
+      "JSC (JEF Social Commerce) menghubungkan kreator konten dengan brand dan seller melalui pendekatan social commerce yang terukur, mulai dari pemilihan produk yang relevan, dukungan sampel, hingga strategi video dan live selling.",
     focus: [
       "Kurasi katalog produk sesuai kategori konten (kecantikan, fesyen, F&B, gaya hidup)",
       "Pendampingan struktur video review dan demonstrasi produk yang meyakinkan",
@@ -388,7 +388,7 @@ export const workflows = {
       {
         num: "02",
         title: "Strategi & Kurasi",
-        desc: "Tim BDC dan Studio memetakan format terbaik — baik produksi video, afiliasi JSC, maupun aktivasi KOL.",
+        desc: "Tim BDC dan Studio memetakan format terbaik, baik produksi video, afiliasi JSC, maupun aktivasi KOL.",
       },
       {
         num: "03",
@@ -499,7 +499,7 @@ export const stories: Entry[] = [
     body: [
       "Banyak kreator pemula mengira siaran LIVE yang ramai bergantung semata pada keberuntungan algoritma. Dalam pendampingan di FAMES Agency, fondasi pertama yang selalu dibangun justru kesederhanaan format dan konsistensi jam tayang.",
       "Dengan menetapkan segmen pembuka yang langsung menyapa penonton baru, menyiapkan dua hingga tiga pancingan topik ringan, serta menutup siaran dengan pengingat jadwal berikutnya, penonton memiliki alasan jelas untuk kembali.",
-      "Melalui tinjauan berkala bersama PIC, kreator tidak perlu menebak sendirian bagian mana yang perlu diubah — cukup perbaiki satu kebiasaan kecil setiap pekan hingga ritme panggung terasa alami.",
+      "Melalui tinjauan berkala bersama PIC, kreator tidak perlu menebak sendirian bagian mana yang perlu diubah. Cukup perbaiki satu kebiasaan kecil setiap pekan hingga ritme panggung terasa alami.",
     ],
   },
   {
@@ -519,7 +519,7 @@ export const stories: Entry[] = [
     body: [
       "Penonton TikTok Shop semakin jeli membedakan promosi kaku dari rekomendasi yang tulus. Di JEF Social Commerce (JSC), kreator didorong memilih kategori produk yang memang mereka pahami dan gunakan dalam keseharian.",
       "Alih-alih membacakan spesifikasi panjang, video pendek dan sesi live selling difokuskan pada satu persoalan spesifik yang diselesaikan produk tersebut, ditunjukkan secara langsung di depan kamera dengan pencahayaan yang jujur.",
-      "Hasilnya, interaksi di kolom komentar menjadi lebih organik — pertanyaan calon pembeli dapat langsung dijawab sebagai bahan konten lanjutan maupun topik sesi LIVE berikutnya.",
+      "Hasilnya, interaksi di kolom komentar menjadi lebih organik. Pertanyaan calon pembeli dapat langsung dijawab sebagai bahan konten lanjutan maupun topik sesi LIVE berikutnya.",
     ],
   },
   {
@@ -569,7 +569,7 @@ export const news: Entry[] = [
     author: "Tim BDC JEF",
     desc: "Rangkum tujuan utama, poin wajib produk, dan ruang ekspresi kreatif dalam satu halaman yang ringkas.",
     body: [
-      "Tetapkan satu tindakan utama yang diharapkan dari audiens — apakah mengenal produk baru, menyimpan video, atau mengklik tautan produk. Brief yang meminta terlalu banyak pesan dalam satu video 30 detik biasanya justru melemahkan daya ingat penonton.",
+      "Tetapkan satu tindakan utama yang diharapkan dari audiens, apakah mengenal produk baru, menyimpan video, atau mengklik tautan produk. Brief yang meminta terlalu banyak pesan dalam satu video 30 detik biasanya justru melemahkan daya ingat penonton.",
       "Pisahkan secara tegas antara informasi produk yang wajib akurat (nama produk, klaim resmi, promo) dengan contoh cara penyampaian. Berikan ruang bagi kreator untuk menyusun kalimat pembuka (hook) menggunakan gaya bahasa mereka sendiri agar tetap natural bagi pengikutnya.",
       "Cantumkan spesifikasi format, tenggat pengiriman draf, batas revisi, serta satu kontak penanggung jawab agar proses persetujuan berjalan cepat tanpa miskomunikasi.",
     ],
@@ -584,7 +584,7 @@ export const news: Entry[] = [
     author: "Tim Agency JEF",
     desc: "Teknik reset topik berkala dan sapaan aktif agar penonton baru betah bertahan lebih lama di ruang siaran.",
     body: [
-      "Di TikTok LIVE, penonton datang dan pergi setiap beberapa detik melalui beranda FYP. Kesalahan paling umum adalah diam menunggu penonton ramai terlebih dahulu — padahal layar yang hening membuat penonton baru langsung bergeser.",
+      "Di TikTok LIVE, penonton datang dan pergi setiap beberapa detik melalui beranda FYP. Kesalahan paling umum adalah diam menunggu penonton ramai terlebih dahulu, padahal layar yang hening membuat penonton baru langsung bergeser.",
       "Biasakan melakukan 'mini reset' setiap 3 hingga 5 menit: sapa penonton yang baru bergabung, sebutkan ulang topik yang sedang dibahas, dan lempar pertanyaan sederhana yang bisa dijawab lewat satu kata di kolom komentar.",
       "Gunakan visual pendukung di latar belakang atau catatan topik kecil di dekat kamera agar alur pembicaraan tetap mengalir mulus meski kolom komentar sedang tenang.",
     ],
@@ -646,14 +646,12 @@ export type TeamMember = {
   focus: string[];
 };
 
-// Catatan: Foto profil di public/team/ adalah potret studio ilustrasi sementara.
-// Ganti dengan foto resmi masing-masing personel setelah persetujuan HC.
 export const team: TeamMember[] = [
   {
     name: "Edi Rachmat",
     role: "Direktur",
     unit: "Pimpinan",
-    photo: "/team/edi-rachmat.jpg",
+    photo: "/team/jefteams/edi.png",
     bio: "Menentukan arah strategis perusahaan, tata kelola kemitraan, serta pengembangan ekosistem bisnis PT. Juara Entertainment Film secara menyeluruh.",
     focus: ["Strategi Perusahaan", "Kemitraan Ekosistem"],
   },
@@ -661,41 +659,49 @@ export const team: TeamMember[] = [
     name: "Muhammad Fauzan",
     role: "Head Manager",
     unit: "Pimpinan",
-    photo: "/team/muhammad-fauzan.jpg",
+    photo: "/team/jefteams/fauzan.png",
     bio: "Mengoordinasikan pelaksanaan program lintas divisi, standar operasional jaringan agency, serta kualitas eksekusi kerja sama bersama brand dan kreator.",
     focus: ["Operasional Lintas Divisi", "Pengembangan Program"],
   },
   {
-    name: "Nadia Putri",
-    role: "Lead Talent & Agency",
-    unit: "Agency & Talent",
-    photo: "/team/nadia-putri.jpg",
-    bio: "Memimpin pendampingan harian kreator TikTok LIVE pada jaringan FAMES & TEMA, mulai dari orientasi panggung hingga evaluasi pertumbuhan komunitas.",
-    focus: ["FAMES & TEMA", "Coaching LIVE"],
+    name: "Ahmad Basyahril",
+    role: "Agency",
+    unit: "Agency",
+    photo: "/team/jefteams/syahril.png",
+    bio: "Mengelola jaringan kreator TikTok LIVE FAMES & TEMA, mendampingi jadwal siaran, orientasi talenta baru, serta evaluasi performa dan komunitas.",
+    focus: ["TikTok LIVE", "FAMES & TEMA"],
   },
   {
-    name: "Raka Pratama",
-    role: "Social Commerce Lead",
-    unit: "Social Commerce",
-    photo: "/team/raka-pratama.jpg",
-    bio: "Mengelola ekosistem JEF Social Commerce (JSC), menyelaraskan katalog seller dengan profil kreator afiliasi, serta mengawal strategi konversi TikTok Shop.",
-    focus: ["TikTok Shop", "Afiliasi & Seller"],
+    name: "M. Fadhlan R.",
+    role: "BDC (Business Development & Creative)",
+    unit: "BDC",
+    photo: "/team/jefteams/fadhlan.png",
+    bio: "Memimpin pengembangan bisnis, strategi kampanye brand & KOL, konsep kreatif produksi konten studio, serta peluang kolaborasi komersial.",
+    focus: ["Brand Campaign", "Creative & KOL"],
   },
   {
-    name: "Clara Wijaya",
-    role: "Creative Studio Producer",
-    unit: "Creative Studio",
-    photo: "/team/clara-wijaya.jpg",
-    bio: "Mengarahkan pengembangan konsep visual, produksi video vertikal, key visual event komunitas, serta standar estetika materi kampanye klien.",
-    focus: ["Produksi Video", "Branding & Event"],
+    name: "Syifa Fadilah S.",
+    role: "Human Capital",
+    unit: "Human Capital",
+    photo: "/team/jefteams/syifa.png",
+    bio: "Mengelola rekrutmen talenta internal, pengembangan kapabilitas tim, serta menjaga budaya kerja kolaboratif di PT. Juara Entertainment Film.",
+    focus: ["Rekrutmen", "Pengembangan Tim"],
   },
   {
-    name: "Dimas Saputra",
-    role: "Business Development Lead",
-    unit: "Business Dev",
-    photo: "/team/dimas-saputra.jpg",
-    bio: "Menjadi mitra diskusi utama bagi brand dan seller dalam merancang brief kampanye KOL, aktivasi terintegrasi, dan perluasan jaringan sub-agency.",
-    focus: ["Brand Campaign", "Sub-Agency Partner"],
+    name: "Nuris Kurnia A.",
+    role: "Finance",
+    unit: "Finance",
+    photo: "/team/jefteams/nuris.png",
+    bio: "Menjaga akurasi pengelolaan keuangan, administrasi transaksi kemitraan, pelaporan finansial, dan transparansi anggaran lintas program.",
+    focus: ["Keuangan & Pelaporan", "Tata Kelola"],
+  },
+  {
+    name: "M. Abdul Jabbar",
+    role: "Purchasing & GA",
+    unit: "Purchasing & GA",
+    photo: "/team/jefteams/jabbar.png",
+    bio: "Memastikan kelancaran pengadaan kebutuhan produksi, pemeliharaan fasilitas studio, serta dukungan operasional umum bagi seluruh divisi.",
+    focus: ["Pengadaan & Logistik", "Fasilitas Studio"],
   },
 ];
 
@@ -808,7 +814,9 @@ export const site = (
   process.env.NEXT_PUBLIC_SITE_URL ||
   (process.env.VERCEL_PROJECT_PRODUCTION_URL
     ? "https://" + process.env.VERCEL_PROJECT_PRODUCTION_URL
-    : "")
+    : process.env.VERCEL_URL
+      ? "https://" + process.env.VERCEL_URL
+      : "")
 ).replace(/\/$/, "");
 
 // Isi dengan jalur berkas lokal berizin di public jika tersedia.

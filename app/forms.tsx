@@ -311,7 +311,7 @@ export function Form({ kind }: { kind: string }) {
     title,
     ...[...common, ...extra]
       .filter(([k]) => data[k])
-      .map(([k, l]) => l + " — " + data[k]),
+      .map(([k, l]) => l + ": " + data[k]),
   ].join("\n");
   function put(k: string, v: string) {
     save((prev) => ({ ...prev, [k]: v }));

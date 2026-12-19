@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -16,6 +17,16 @@ import {
   Moon,
   CheckCircle2,
   Sparkles,
+  Play,
+  Pause,
+  Home as HomeIcon,
+  Briefcase,
+  Building2,
+  BookOpen,
+  Headphones,
+  ChevronLeft,
+  ChevronRight,
+  Volume2,
 } from "lucide-react";
 import {
   services,
@@ -65,21 +76,59 @@ const menu = [
   ["Kontak", "kontak", "bantuan"],
 ];
 
-function Logo() {
+const menuIcons: Record<string, typeof Building2> = {
+  Tentang: Building2,
+  Bisnis: Briefcase,
+  Jaringan: Radio,
+  Karya: Sparkles,
+  Wawasan: BookOpen,
+  Karier: UsersRound,
+  Kontak: Headphones,
+};
+
+function Logo({ forceDark = false }: { forceDark?: boolean }) {
   return (
     <Link className="logo" aria-label="JEF Group beranda" href="/">
-      <span>JEF</span> Group<i>.</i>
+      {forceDark ? (
+        <img
+          className="logo-img"
+          src="/images/logo-jef-gold-white.png"
+          alt="JEF Group, Juara Entertainment Film"
+        />
+      ) : (
+        <>
+          <img
+            className="logo-img logo-dark"
+            src="/images/logo-jef-gold-white.png"
+            alt="JEF Group, Juara Entertainment Film"
+          />
+          <img
+            className="logo-img logo-light"
+            src="/images/logo-jef-gold-black.png"
+            alt="JEF Group, Juara Entertainment Film"
+          />
+        </>
+      )}
     </Link>
   );
 }
 
-export function ThemeToggle() {
+function useThemeState() {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
 
   useEffect(() => {
-    const current =
-      document.documentElement.dataset.theme === "light" ? "light" : "dark";
-    setTheme(current);
+    const sync = () => {
+      setTheme(
+        document.documentElement.dataset.theme === "light" ? "light" : "dark",
+      );
+    };
+    sync();
+    const obs = new MutationObserver(sync);
+    obs.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+    return () => obs.disconnect();
   }, []);
 
   function toggleTheme() {
@@ -97,6 +146,11 @@ export function ThemeToggle() {
     }
   }
 
+  return { theme, toggleTheme };
+}
+
+export function ThemeToggle() {
+  const { theme, toggleTheme } = useThemeState();
   return (
     <button
       type="button"
@@ -114,97 +168,272 @@ export function ThemeToggle() {
 
 export function Header() {
   const [opened, set] = useState(""),
-    [mobile, toggle] = useState(false),
+    [drawerOpen, setDrawerOpen] = useState(false),
+    [drawerGroup, setDrawerGroup] = useState("Tentang"),
     path = usePathname(),
     ref = useRef<HTMLElement>(null),
-    trigger = useRef<HTMLButtonElement>(null);
+    trigger = useRef<HTMLButtonElement>(null),
+    { theme, toggleTheme } = useThemeState();
 
   function close() {
     set("");
-    toggle(false);
+    setDrawerOpen(false);
   }
+
   useEffect(() => {
     close();
   }, [path]);
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setDrawerOpen(false);
+        trigger.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [drawerOpen]);
+
   useEffect(() => {
     function click(e: Event) {
-      if (!ref.current?.contains(e.target as Node)) close();
+      if (!ref.current?.contains(e.target as Node)) set("");
     }
     document.addEventListener("pointerdown", click);
     return () => document.removeEventListener("pointerdown", click);
   }, []);
 
   return (
-    <header
-      ref={ref}
-      onKeyDown={(e) => {
-        if (e.key === "Escape") {
-          (mobile
-            ? trigger.current
-            : ref.current?.querySelector<HTMLButtonElement>(
+    <>
+      <header
+        ref={ref}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            ref.current
+              ?.querySelector<HTMLButtonElement>(
                 "nav button[aria-expanded=true]",
               )
-          )?.focus();
-          close();
-        }
-      }}
-      onClick={(e) => {
-        if ((e.target as Element).closest("a")) close();
-      }}
-    >
-      <div className="wrap bar">
-        <Logo />
-        <nav aria-label="Utama" className={mobile ? "active" : ""}>
-          {menu.map(([name, url, ...rest]) => (
-            <div
-              key={url}
-              onBlur={(e) => {
-                if (!e.currentTarget.contains(e.relatedTarget)) set("");
-              }}
+              ?.focus();
+            set("");
+          }
+        }}
+        onClick={(e) => {
+          if ((e.target as Element).closest("a")) close();
+        }}
+      >
+        <div className="wrap bar">
+          <Logo />
+          <nav aria-label="Utama">
+            {menu.map(([name, url, ...rest]) => (
+              <div
+                key={url}
+                onBlur={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget)) set("");
+                }}
+              >
+                {rest.length ? (
+                  <>
+                    <button
+                      aria-expanded={opened === name}
+                      onClick={() => set(opened === name ? "" : name)}
+                    >
+                      {name}
+                      <ChevronDown size={14} />
+                    </button>
+                    {opened === name && (
+                      <aside>
+                        {[url, ...rest].map((v) => (
+                          <Link key={v} href={"/" + v}>
+                            {pages[v]}
+                          </Link>
+                        ))}
+                      </aside>
+                    )}
+                  </>
+                ) : (
+                  <Link href={"/" + url}>{name}</Link>
+                )}
+              </div>
+            ))}
+          </nav>
+          <div className="header-right">
+            <ThemeToggle />
+            <Link className="btn" href="/gabung">
+              Gabung <span>Kreator</span>
+              <ArrowUpRight size={17} />
+            </Link>
+            <button
+              type="button"
+              className="mobile"
+              aria-label={drawerOpen ? "Tutup menu" : "Buka menu"}
+              ref={trigger}
+              aria-expanded={drawerOpen}
+              onClick={() => setDrawerOpen(!drawerOpen)}
             >
-              {rest.length ? (
-                <>
-                  <button
-                    aria-expanded={opened === name}
-                    onClick={() => set(opened === name ? "" : name)}
-                  >
-                    {name}
-                    <ChevronDown size={14} />
-                  </button>
-                  {opened === name && (
-                    <aside>
-                      {[url, ...rest].map((v) => (
-                        <Link key={v} href={"/" + v}>
-                          {pages[v]}
-                        </Link>
-                      ))}
-                    </aside>
-                  )}
-                </>
-              ) : (
-                <Link href={"/" + url}>{name}</Link>
-              )}
-            </div>
-          ))}
-        </nav>
-        <div className="header-right">
-          <ThemeToggle />
-          <Link className="btn" href="/gabung">
-            Gabung <span>Kreator</span>
-            <ArrowUpRight size={17} />
-          </Link>
+              {drawerOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Modern Mobile App Sidebar Drawer */}
+      <div
+        className={"drawer-backdrop" + (drawerOpen ? " open" : "")}
+        onClick={() => setDrawerOpen(false)}
+        aria-hidden={!drawerOpen}
+      />
+      <aside
+        className={"mobile-drawer" + (drawerOpen ? " open" : "")}
+        aria-label="Menu navigasi mobile"
+        aria-hidden={!drawerOpen}
+      >
+        <div className="drawer-head">
+          <Logo />
           <button
-            className="mobile"
-            aria-label={mobile ? "Tutup" : "Menu"}
-            ref={trigger}
-            aria-expanded={mobile}
-            onClick={() => toggle(!mobile)}
+            type="button"
+            className="drawer-close"
+            aria-label="Tutup sidebar"
+            onClick={() => setDrawerOpen(false)}
           >
-            {mobile ? <X size={20} /> : <Menu size={20} />}
+            <X size={20} />
           </button>
         </div>
-      </div>
-    </header>
+
+        <div className="drawer-app-bar">
+          <div className="drawer-live-chip">
+            <span className="live-dot" aria-hidden="true" />
+            TikTok LIVE Ecosystem
+          </div>
+          <button
+            type="button"
+            className="drawer-theme-pill"
+            onClick={toggleTheme}
+          >
+            {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
+            <span>{theme === "dark" ? "Mode Terang" : "Mode Gelap"}</span>
+          </button>
+        </div>
+
+        <div className="drawer-scroll">
+          <Link
+            href="/"
+            className={"drawer-item-single" + (path === "/" ? " active" : "")}
+            onClick={close}
+          >
+            <span className="drawer-icon">
+              <HomeIcon size={17} />
+            </span>
+            <span>Beranda</span>
+          </Link>
+
+          {menu.map(([name, url, ...rest]) => {
+            const Icon = menuIcons[name] || Sparkles;
+            const isOpen = drawerGroup === name;
+            const isDirectActive = path === "/" + url;
+            return rest.length ? (
+              <div
+                key={url}
+                className={"drawer-group" + (isOpen ? " open" : "")}
+              >
+                <button
+                  type="button"
+                  className="drawer-trigger"
+                  aria-expanded={isOpen}
+                  onClick={() => setDrawerGroup(isOpen ? "" : name)}
+                >
+                  <span className="drawer-icon">
+                    <Icon size={17} />
+                  </span>
+                  <span className="drawer-label">{name}</span>
+                  <ChevronDown size={16} className="drawer-chev" />
+                </button>
+                {isOpen && (
+                  <div className="drawer-sub">
+                    {[url, ...rest].map((v) => (
+                      <Link
+                        key={v}
+                        href={"/" + v}
+                        className={path === "/" + v ? "active" : ""}
+                        onClick={close}
+                      >
+                        {pages[v]}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <Link
+                key={url}
+                href={"/" + url}
+                className={
+                  "drawer-item-single" + (isDirectActive ? " active" : "")
+                }
+                onClick={close}
+              >
+                <span className="drawer-icon">
+                  <Icon size={17} />
+                </span>
+                <span>{name}</span>
+              </Link>
+            );
+          })}
+        </div>
+
+        <div className="drawer-foot">
+          <Link className="btn" href="/gabung" onClick={close}>
+            Gabung Kreator
+            <ArrowUpRight size={17} />
+          </Link>
+          <Link className="btn alt" href="/kolaborasi" onClick={close}>
+            Diskusikan Campaign
+            <ArrowUpRight size={17} />
+          </Link>
+        </div>
+      </aside>
+
+      {/* Mobile App Bottom Tab Navigation */}
+      <nav className="mobile-tabbar" aria-label="Navigasi cepat mobile">
+        <Link href="/" className={path === "/" ? "active" : ""}>
+          <HomeIcon size={20} />
+          <span>Beranda</span>
+        </Link>
+        <Link
+          href="/bisnis"
+          className={path.startsWith("/bisnis") ? "active" : ""}
+        >
+          <Briefcase size={20} />
+          <span>Layanan</span>
+        </Link>
+        <Link
+          href="/gabung"
+          className={"tab-live" + (path.startsWith("/gabung") ? " active" : "")}
+        >
+          <span className="tab-live-pill">
+            <Radio size={20} />
+          </span>
+          <span>Gabung</span>
+        </Link>
+        <Link href="/tim" className={path === "/tim" ? "active" : ""}>
+          <UsersRound size={20} />
+          <span>Tim</span>
+        </Link>
+        <button
+          type="button"
+          className={drawerOpen ? "active" : ""}
+          onClick={() => setDrawerOpen(true)}
+        >
+          <Menu size={20} />
+          <span>Menu</span>
+        </button>
+      </nav>
+    </>
   );
 }
 
@@ -214,20 +443,13 @@ export function Footer() {
       <div className="wrap">
         <div className="foot">
           <div>
-            <Logo />
+            <Logo forceDark />
             <p>
               {company.name}
               <br />
               {company.location}
             </p>
             <p className="foot-meta">{company.hours}</p>
-            <img
-              src="/Juara.png"
-              width="156"
-              height="30"
-              alt="Juara Entertainment Film"
-              style={{ marginTop: 14 }}
-            />
           </div>
           {[
             ["JEF Group", "tentang", "tim", "karier", "kontak"],
@@ -245,7 +467,9 @@ export function Footer() {
           ))}
         </div>
         <div className="legal">
-          <span>© 2026 {company.brand} — {company.name}</span>
+          <span>
+            © 2026 {company.brand} · {company.name}
+          </span>
           <Link href="/privasi">Privasi</Link>
           <Link href="/ketentuan">Ketentuan</Link>
         </div>
@@ -300,6 +524,14 @@ export function Ecosystem() {
           Ekosistem JEF Group
         </small>
         <h2>Satu jaringan terpadu untuk kreator & brand.</h2>
+        <figure className="section-illus eco-illus">
+          <img
+            src="/images/illus-ecosystem.jpg"
+            alt="Ilustrasi ekosistem TikTok LIVE, Social Commerce, dan Studio JEF Group"
+            loading="lazy"
+          />
+          <figcaption>TikTok LIVE • Shop • Creative Studio • KOL</figcaption>
+        </figure>
         {services.map((s, n) => (
           <button key={n} aria-pressed={n === i} onClick={() => set(n)}>
             <span>{s.title}</span>
@@ -492,7 +724,7 @@ export function Cards({ base, limit = 0 }: { base: string; limit?: number }) {
 export function TeamPreview() {
   return (
     <div className="team-preview-grid">
-      {team.slice(0, 6).map((member) => (
+      {team.map((member) => (
         <figure className="team-mini" key={member.name}>
           <img
             src={member.photo}
@@ -501,11 +733,323 @@ export function TeamPreview() {
           />
           <figcaption>
             <strong>{member.name}</strong>
-            <span>{member.role}</span>
+            <span>
+              {member.unit === "Pimpinan" ? member.role : member.unit}
+            </span>
           </figcaption>
         </figure>
       ))}
+      <Link className="team-mini team-mini-more" href="/tim">
+        <span>7</span>
+        <strong>Lihat Semua Tim</strong>
+        <ArrowUpRight size={18} />
+      </Link>
     </div>
+  );
+}
+
+const heroTitles = [
+  { top: "Kreator tumbuh.", accent: "Brand melesat." },
+  { top: "Panggung LIVE.", accent: "Komunitas melekat." },
+  { top: "Konten autentik.", accent: "Dampak nyata." },
+];
+
+function HeroHeadline() {
+  const [idx, setIdx] = useState(0);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setIdx((prev) => (prev + 1) % heroTitles.length);
+    }, 3800);
+    return () => clearInterval(id);
+  }, []);
+
+  const current = heroTitles[idx];
+  return (
+    <div className="hero-title-wrap">
+      <h1 aria-live="polite">
+        <span key={idx} className="hero-title-slide">
+          <span className="hero-title-top">{current.top}</span>
+          <em className="hero-grad">{current.accent}</em>
+        </span>
+      </h1>
+      <div className="hero-dots" role="tablist" aria-label="Sorotan utama">
+        {heroTitles.map((t, i) => (
+          <button
+            key={t.top}
+            type="button"
+            role="tab"
+            aria-selected={i === idx}
+            aria-label={`${t.top} ${t.accent}`}
+            className={i === idx ? "active" : ""}
+            onClick={() => setIdx(i)}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const reelScenes = [
+  {
+    image: "/Kreator.webp",
+    tag: "01 • TIKTOK LIVE STUDIO",
+    title: "Pendampingan Siaran Interaktif",
+    desc: "FAMES & TEMA Agency membekali kreator dengan format panggung, ritme jadwal, dan evaluasi rutin.",
+  },
+  {
+    image: "/Event5.webp",
+    tag: "02 • KOMPETISI KREATOR",
+    title: "Menuju Bintang 2.0",
+    desc: "Panggung kompetisi vertikal yang memperluas jangkauan komunitas kreator di seluruh Indonesia.",
+  },
+  {
+    image: "/Event6.webp",
+    tag: "03 • LIVE BATTLE ARENA",
+    title: "Battle Beyond 2024",
+    desc: "Duel kreatif antar-kreator untuk mempertemukan audiens baru secara suportif dan menghibur.",
+  },
+  {
+    image: "/Event10.webp",
+    tag: "04 • KOMUNITAS & STUDIO",
+    title: "Fun Games & Creative Production",
+    desc: "Sinergi komunitas kreator, JEF Social Commerce (JSC), dan produksi konten visual terpadu.",
+  },
+];
+
+function HeroShowreel() {
+  const [open, setOpen] = useState(false);
+  const [scene, setScene] = useState(0);
+  const [playing, setPlaying] = useState(true);
+
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open || !playing || showreel.video) return;
+    const id = setInterval(() => {
+      setScene((prev) => (prev + 1) % reelScenes.length);
+    }, 4000);
+    return () => clearInterval(id);
+  }, [open, playing]);
+
+  function openReel() {
+    setScene(0);
+    setPlaying(true);
+    setOpen(true);
+  }
+
+  const current = reelScenes[scene];
+
+  return (
+    <>
+      <div className="photo">
+        <div className="photo-inner">
+          <img
+            src="/Kreator.webp"
+            fetchPriority="high"
+            alt="Kreator sedang siaran TikTok LIVE di studio"
+            width="1160"
+            height="1450"
+          />
+
+          <span className="live">
+            <span className="live-dot" aria-hidden="true" />
+            LIVE
+          </span>
+
+          <div className="hero-play-wrap">
+            <button
+              type="button"
+              className="hero-play-btn"
+              onClick={openReel}
+              aria-label="Putar video showreel JEF Group"
+            >
+              <span className="play-ring ring-1" aria-hidden="true" />
+              <span className="play-ring ring-2" aria-hidden="true" />
+              <span className="play-core">
+                <Play size={28} fill="currentColor" />
+              </span>
+            </button>
+            <span className="hero-play-label">Putar Showreel Studio</span>
+          </div>
+
+          <div className="photo-caption">
+            <b>ON AIR</b> · FAMES & TEMA Network
+          </div>
+        </div>
+        <div className="signal" aria-hidden="true">
+          {[12, 22, 34, 18, 28, 40, 24, 34, 16, 24, 12].map((v, i) => (
+            <i key={i} style={{ height: v }} />
+          ))}
+        </div>
+      </div>
+
+      {open &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className="reel-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="JEF Group Showreel Player"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setOpen(false);
+            }}
+          >
+            <div className="reel-dialog">
+              <div className="reel-topbar">
+                <div className="reel-brand">
+                  <span className="live-dot" aria-hidden="true" />
+                  <strong>JEF Group Showreel</strong>
+                  <span>TikTok LIVE Entertainment</span>
+                </div>
+                <button
+                  type="button"
+                  className="reel-close"
+                  aria-label="Tutup pemutar video"
+                  onClick={() => setOpen(false)}
+                >
+                  <X size={20} />
+                </button>
+              </div>
+
+              {showreel.video ? (
+                <div className="reel-stage">
+                  <video
+                    className="reel-video"
+                    controls
+                    autoPlay
+                    playsInline
+                    poster="/Kreator.webp"
+                    src={showreel.video}
+                  >
+                    {showreel.captions && (
+                      <track
+                        kind="captions"
+                        src={showreel.captions}
+                        srcLang="id"
+                        default
+                      />
+                    )}
+                  </video>
+                </div>
+              ) : (
+                <div className="reel-stage">
+                  <div className="reel-bars" aria-hidden="true">
+                    {reelScenes.map((s, i) => (
+                      <button
+                        key={s.tag}
+                        type="button"
+                        className={
+                          "reel-bar" +
+                          (i < scene
+                            ? " done"
+                            : i === scene
+                              ? playing
+                                ? " active"
+                                : " paused"
+                              : "")
+                        }
+                        onClick={() => setScene(i)}
+                        aria-label={`Putar adegan ${i + 1}`}
+                      />
+                    ))}
+                  </div>
+
+                  <img
+                    src={current.image}
+                    alt=""
+                    aria-hidden="true"
+                    className="reel-ambient"
+                  />
+                  <img
+                    key={current.image}
+                    src={current.image}
+                    alt={current.title}
+                    className={
+                      "reel-visual" +
+                      (scene === 0 ? " cover" : " contain") +
+                      (playing ? " ken-burns" : " paused")
+                    }
+                  />
+                  <div className="reel-vignette" aria-hidden="true" />
+
+                  <div className="reel-caption">
+                    <small>{current.tag}</small>
+                    <h3>{current.title}</h3>
+                    <p>{current.desc}</p>
+                    <div className="reel-controls">
+                      <div className="reel-ctrl-group">
+                        <button
+                          type="button"
+                          className="reel-ctrl"
+                          aria-label="Adegan sebelumnya"
+                          onClick={() =>
+                            setScene(
+                              (prev) =>
+                                (prev - 1 + reelScenes.length) %
+                                reelScenes.length,
+                            )
+                          }
+                        >
+                          <ChevronLeft size={18} />
+                        </button>
+                        <button
+                          type="button"
+                          className="reel-ctrl primary"
+                          aria-label={playing ? "Jeda" : "Lanjutkan"}
+                          onClick={() => setPlaying(!playing)}
+                        >
+                          {playing ? (
+                            <Pause size={18} />
+                          ) : (
+                            <Play size={18} fill="currentColor" />
+                          )}
+                          <span>{playing ? "Jeda" : "Putar"}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="reel-ctrl"
+                          aria-label="Adegan berikutnya"
+                          onClick={() =>
+                            setScene((prev) => (prev + 1) % reelScenes.length)
+                          }
+                        >
+                          <ChevronRight size={18} />
+                        </button>
+                      </div>
+                      <span className="reel-hint">
+                        <Volume2 size={14} /> Siap MP4 showreel di{" "}
+                        <code>showreel.video</code>
+                      </span>
+                      <Link
+                        href="/gabung"
+                        className="btn reel-cta"
+                        onClick={() => setOpen(false)}
+                      >
+                        Gabung JEF <ArrowUpRight size={16} />
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>,
+          document.body,
+        )}
+    </>
   );
 }
 
@@ -515,21 +1059,21 @@ export function Home() {
   return (
     <>
       <div className="hero-stage">
+        <div className="hero-backdrop" aria-hidden="true">
+          <div className="hero-multiply-img" />
+          <div className="hero-scrim" />
+        </div>
         <div className="wrap hero">
           <div className="copy">
             <small>
               <i />
-              JEF GROUP • TIKTOK LIVE CREATOR NETWORK
+              TIKTOK LIVE ENTERTAINMENT • JEF GROUP
             </small>
-            <h1>
-              Kreator tumbuh.
-              <br />
-              <em>Brand melesat.</em>
-            </h1>
+            <HeroHeadline />
             <p>
               JEF Group menghubungkan kreator dan brand melalui jaringan TikTok
-              LIVE, social commerce TikTok Shop, produksi studio kreatif, dan
-              kampanye KOL terukur.
+              LIVE Entertainment, social commerce TikTok Shop, produksi studio
+              kreatif, dan kampanye KOL terukur.
             </p>
             <div className="actions">
               <Action href="/gabung">Gabung sebagai Kreator</Action>
@@ -539,7 +1083,7 @@ export function Home() {
             </div>
             <div className="hero-pills" aria-label="Pilar utama">
               <span>
-                <Radio size={14} /> FAMES & TEMA LIVE
+                <Radio size={14} /> TikTok LIVE Entertainment
               </span>
               <span>
                 <ShoppingBag size={14} /> TikTok Shop JSC
@@ -550,46 +1094,7 @@ export function Home() {
             </div>
           </div>
 
-          <div className="photo">
-            <div className="photo-inner">
-              <img
-                src="/Kreator.webp"
-                fetchPriority="high"
-                alt="Kreator sedang siaran TikTok LIVE di studio"
-                width="1160"
-                height="1450"
-              />
-              {showreel.video && showreel.captions && (
-                <video
-                  className="video"
-                  controls
-                  preload="none"
-                  playsInline
-                  poster="/Kreator.webp"
-                  src={showreel.video}
-                >
-                  <track
-                    kind="captions"
-                    src={showreel.captions}
-                    srcLang="id"
-                    default
-                  />
-                </video>
-              )}
-              <span className="live">
-                <span className="live-dot" aria-hidden="true" />
-                LIVE
-              </span>
-              <div className="photo-caption">
-                <b>ON AIR</b> · FAMES & TEMA Network
-              </div>
-            </div>
-            <div className="signal" aria-hidden="true">
-              {[12, 22, 34, 18, 28, 40, 24, 34, 16, 24, 12].map((v, i) => (
-                <i key={i} style={{ height: v }} />
-              ))}
-            </div>
-          </div>
+          <HeroShowreel />
         </div>
       </div>
 
@@ -686,7 +1191,7 @@ export function Home() {
             <h2>Dari studio ke layar jutaan penonton.</h2>
             <p>
               Kenali pimpinan dan para lead lintas divisi di balik{" "}
-              {company.name} — tim yang mengawal perjalanan kreator LIVE,
+              {company.name}, tim yang mengawal perjalanan kreator LIVE,
               afiliasi JSC, hingga produksi kampanye brand setiap hari.
             </p>
             <div className="actions">
@@ -715,44 +1220,69 @@ export function Home() {
           <Cards base="wawasan" limit={3} />
         </section>
 
-        <section>
-          <div className="row">
-            <div>
-              <small>
-                <i />
-                FAQ
-              </small>
-              <h2 style={{ marginTop: 10 }}>Pertanyaan yang sering diajukan</h2>
+        <section className="faq-layout">
+          <div className="faq-visual">
+            <small>
+              <i />
+              Pusat FAQ & Bantuan
+            </small>
+            <h2 style={{ marginTop: 10 }}>Pertanyaan yang sering diajukan</h2>
+            <p>
+              Semua informasi penting seputar pendaftaran kreator LIVE, afiliasi
+              TikTok Shop, dan kampanye brand dirangkum di sini.
+            </p>
+            <figure className="section-illus">
+              <img
+                src="/images/illus-faq.jpg"
+                alt="Ilustrasi pusat bantuan dan tanya jawab kreator JEF Group"
+                loading="lazy"
+              />
+              <figcaption>
+                Respon langsung dari tim Agency & BDC JEF Group
+              </figcaption>
+            </figure>
+            <div className="actions">
+              <Action alt href="/bantuan">
+                Buka Pusat Bantuan
+              </Action>
             </div>
-            <Link href="/bantuan">
-              Pusat bantuan <ArrowUpRight size={17} />
-            </Link>
           </div>
-          <FaqList items={faqs} />
+          <div className="faq-items">
+            <FaqList items={faqs} />
+          </div>
         </section>
 
-        <section className="cta-panel">
-          <small>
-            <i />
-            Mulai Sekarang
-          </small>
-          <h2 style={{ marginTop: 10 }}>
-            Siap bertumbuh di ekosistem TikTok LIVE & Social Commerce?
-          </h2>
-          <p>
-            Baik kamu kreator yang ingin naik kelas, brand yang menyiapkan
-            kampanye berdampak, maupun pengelola komunitas sub-agency — tim JEF
-            siap berdiskusi.
-          </p>
-          <div className="actions">
-            <Action href="/gabung">Gabung Kreator</Action>
-            <Action alt href="/kolaborasi">
-              Kirim Brief Brand
-            </Action>
-            <Action alt href="/mitra">
-              Jadi Mitra Sub-Agency
-            </Action>
+        <section className="cta-panel cta-grid">
+          <div>
+            <small>
+              <i />
+              Mulai Sekarang
+            </small>
+            <h2 style={{ marginTop: 10 }}>
+              Siap bertumbuh di ekosistem TikTok LIVE & Social Commerce?
+            </h2>
+            <p>
+              Baik kamu kreator yang ingin naik kelas, brand yang menyiapkan
+              kampanye berdampak, maupun pengelola komunitas sub-agency, tim
+              JEF siap berdiskusi.
+            </p>
+            <div className="actions">
+              <Action href="/gabung">Gabung Kreator</Action>
+              <Action alt href="/kolaborasi">
+                Kirim Brief Brand
+              </Action>
+              <Action alt href="/mitra">
+                Jadi Mitra Sub-Agency
+              </Action>
+            </div>
           </div>
+          <figure className="section-illus cta-illus">
+            <img
+              src="/images/illus-collab.jpg"
+              alt="Ilustrasi kolaborasi kreatif studio dan kreator JEF Group"
+              loading="lazy"
+            />
+          </figure>
         </section>
       </div>
     </>
@@ -780,7 +1310,7 @@ export function Team() {
               <span className="team-unit-badge">{t.unit}</span>
               <img
                 src={t.photo}
-                alt={`Potret ${t.name} — ${t.role} di JEF Group`}
+                alt={`Potret ${t.name}, ${t.role} di JEF Group`}
                 loading="lazy"
               />
             </div>

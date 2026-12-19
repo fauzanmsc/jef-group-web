@@ -1,7 +1,23 @@
+import type { Metadata } from "next";
 import "@fontsource-variable/manrope";
 import "@fontsource-variable/space-grotesk";
 import "./style.css";
 import { Header, Footer } from "./ui";
+import { site } from "./data";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(site || "http://localhost:3001"),
+  applicationName: "JEF Group",
+  authors: [{ name: "PT. Juara Entertainment Film" }],
+  openGraph: {
+    siteName: "JEF Group",
+    locale: "id_ID",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+  },
+};
 
 const themeInitScript = `
 (function(){
