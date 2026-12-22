@@ -166,7 +166,13 @@ let pending: {
   contact: Record<string, string>;
   until: number;
 } | null = null;
-export function Form({ kind }: { kind: string }) {
+export function Form({
+  kind,
+  defaultLayanan,
+}: {
+  kind: string;
+  defaultLayanan?: string;
+}) {
   const router = useRouter();
   function switchProgram() {
     if (
@@ -214,7 +220,9 @@ export function Form({ kind }: { kind: string }) {
           ?.split(",")
           .filter((v) => /^[0-3]$/.test(v))
           .map((v) => services[Number(v)].title)
-          .join(", ") || "Konsultasi";
+          .join(", ") ||
+        defaultLayanan ||
+        "Konsultasi";
     if (pending && pending.target === kind && pending.until > Date.now())
       Object.assign(d, pending.contact);
     pending = null;

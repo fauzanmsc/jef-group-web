@@ -4,20 +4,15 @@ import path from "node:path";
 
 export const runtime = "nodejs";
 
-let cachedLogoDataUrl: string | null = null;
+const logoCache: Record<string, string> = {};
 
-async function getLogoDataUrl() {
-  if (cachedLogoDataUrl) return cachedLogoDataUrl;
+async function getLogoDataUrl(filename: string) {
+  if (logoCache[filename]) return logoCache[filename];
   try {
-    const filePath = path.join(
-      process.cwd(),
-      "public",
-      "images",
-      "logo-jef-gold-white.png",
-    );
+    const filePath = path.join(process.cwd(), "public", "images", filename);
     const buf = await readFile(filePath);
-    cachedLogoDataUrl = `data:image/png;base64,${buf.toString("base64")}`;
-    return cachedLogoDataUrl;
+    logoCache[filename] = `data:image/png;base64,${buf.toString("base64")}`;
+    return logoCache[filename];
   } catch {
     return null;
   }
@@ -25,19 +20,43 @@ async function getLogoDataUrl() {
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
+  const isJsc = searchParams.get("brand") === "jsc";
   const rawTitle =
-    searchParams.get("title")?.trim() || "Kreator Tumbuh. Brand Melesat.";
+    searchParams.get("title")?.trim() ||
+    (isJsc ? "JEF Social Commerce" : "Kreator Tumbuh. Brand Melesat.");
   const rawSection =
-    searchParams.get("section")?.trim() || "TIKTOK LIVE ENTERTAINMENT";
+    searchParams.get("section")?.trim() ||
+    (isJsc ? "TIKTOK SHOP MCN & TAP" : "TIKTOK LIVE ENTERTAINMENT");
   const rawDesc =
     searchParams.get("desc")?.trim() ||
-    "Jaringan kreator TikTok LIVE, social commerce TikTok Shop, produksi studio kreatif, dan kolaborasi KOL.";
+    (isJsc
+      ? "Agency MCN & TAP TikTok Shop yang menghubungkan kreator afiliasi dan seller lewat konten produk serta live selling."
+      : "Jaringan kreator TikTok LIVE, social commerce TikTok Shop, produksi studio kreatif, dan kolaborasi KOL.");
 
   const title = rawTitle.slice(0, 72);
-  const section = rawSection.toUpperCase().slice(0, 40);
+  const section = rawSection.toUpperCase().slice(0, 42);
   const desc = rawDesc.slice(0, 145);
   const titleSize = title.length > 40 ? 50 : title.length > 26 ? 58 : 68;
-  const logoSrc = await getLogoDataUrl();
+  const logoSrc = await getLogoDataUrl(
+    isJsc ? "logo/logo-jsc-border.png" : "logo-jef-gold-white.png",
+  );
+
+  const bgGradient = isJsc
+    ? "radial-gradient(circle at 12% 14%, rgba(246, 203, 85, 0.28), transparent 48%), radial-gradient(circle at 88% 82%, rgba(199, 145, 24, 0.28), transparent 52%)"
+    : "radial-gradient(circle at 12% 14%, rgba(37, 244, 238, 0.24), transparent 46%), radial-gradient(circle at 88% 82%, rgba(254, 44, 85, 0.3), transparent 50%), radial-gradient(circle at 75% 18%, rgba(246, 190, 79, 0.14), transparent 42%)";
+
+  const topBar = isJsc
+    ? "linear-gradient(90deg, #FFF1BA 0%, #E6B842 52%, #B88416 100%)"
+    : "linear-gradient(90deg, #25F4EE 0%, #FE2C55 55%, #F6BE4F 100%)";
+
+  const accentColor = isJsc ? "#F6CB55" : "#25F4EE";
+  const pillBorder = isJsc
+    ? "rgba(246, 203, 85, 0.65)"
+    : "rgba(254, 44, 85, 0.65)";
+  const pillBg = isJsc
+    ? "rgba(230, 184, 66, 0.16)"
+    : "rgba(254, 44, 85, 0.18)";
+  const dotColor = isJsc ? "#F6CB55" : "#FE2C55";
 
   return new ImageResponse(
     (
@@ -49,15 +68,13 @@ export async function GET(request: Request) {
           flexDirection: "column",
           justifyContent: "space-between",
           position: "relative",
-          backgroundColor: "#07070b",
-          backgroundImage:
-            "radial-gradient(circle at 12% 14%, rgba(37, 244, 238, 0.24), transparent 46%), radial-gradient(circle at 88% 82%, rgba(254, 44, 85, 0.3), transparent 50%), radial-gradient(circle at 75% 18%, rgba(246, 190, 79, 0.14), transparent 42%)",
+          backgroundColor: isJsc ? "#080706" : "#07070b",
+          backgroundImage: bgGradient,
           padding: "56px 68px 48px",
           color: "#ffffff",
           fontFamily: "sans-serif",
         }}
       >
-        {/* Top gradient bar */}
         <div
           style={{
             position: "absolute",
@@ -65,12 +82,10 @@ export async function GET(request: Request) {
             left: 0,
             right: 0,
             height: "8px",
-            backgroundImage:
-              "linear-gradient(90deg, #25F4EE 0%, #FE2C55 55%, #F6BE4F 100%)",
+            backgroundImage: topBar,
           }}
         />
 
-        {/* Header Row: Official Logo + LIVE Pill */}
         <div
           style={{
             display: "flex",
@@ -83,8 +98,8 @@ export async function GET(request: Request) {
             {logoSrc ? (
               <img
                 src={logoSrc}
-                alt="JEF Group"
-                height={52}
+                alt={isJsc ? "JEF Social Commerce" : "JEF Group"}
+                height={isJsc ? 62 : 52}
                 style={{ objectFit: "contain" }}
               />
             ) : (
@@ -95,7 +110,7 @@ export async function GET(request: Request) {
                   letterSpacing: "-0.04em",
                 }}
               >
-                JEF Group
+                {isJsc ? "JEF Social Commerce" : "JEF Group"}
               </div>
             )}
           </div>
@@ -107,8 +122,8 @@ export async function GET(request: Request) {
               gap: "10px",
               padding: "10px 20px",
               borderRadius: "999px",
-              backgroundColor: "rgba(254, 44, 85, 0.18)",
-              border: "1.5px solid rgba(254, 44, 85, 0.65)",
+              backgroundColor: pillBg,
+              border: `1.5px solid ${pillBorder}`,
               fontSize: "17px",
               fontWeight: 800,
               letterSpacing: "0.1em",
@@ -120,14 +135,13 @@ export async function GET(request: Request) {
                 width: "10px",
                 height: "10px",
                 borderRadius: "999px",
-                backgroundColor: "#FE2C55",
+                backgroundColor: dotColor,
               }}
             />
-            LIVE NETWORK
+            {isJsc ? "MCN BUSINESS" : "LIVE NETWORK"}
           </div>
         </div>
 
-        {/* Main Center Content: Section Tag + Dynamic Page Title + Subtitle */}
         <div
           style={{
             display: "flex",
@@ -144,14 +158,14 @@ export async function GET(request: Request) {
               fontSize: "18px",
               fontWeight: 800,
               letterSpacing: "0.14em",
-              color: "#25F4EE",
+              color: accentColor,
             }}
           >
             <div
               style={{
                 width: "24px",
                 height: "3px",
-                backgroundColor: "#25F4EE",
+                backgroundColor: accentColor,
                 borderRadius: "4px",
               }}
             />
@@ -175,7 +189,7 @@ export async function GET(request: Request) {
             style={{
               fontSize: "24px",
               lineHeight: 1.45,
-              color: "#b7b9cf",
+              color: isJsc ? "#ccc2ae" : "#b7b9cf",
               maxWidth: "920px",
               display: "flex",
             }}
@@ -184,7 +198,6 @@ export async function GET(request: Request) {
           </div>
         </div>
 
-        {/* Footer Row: Website Name & Ecosystem Pillars */}
         <div
           style={{
             display: "flex",
@@ -203,12 +216,12 @@ export async function GET(request: Request) {
                 color: "#ffffff",
               }}
             >
-              JEF Group
+              {isJsc ? "JEF Social Commerce (JSC)" : "JEF Group"}
             </div>
             <div
               style={{
                 fontSize: "18px",
-                color: "#9a9cb5",
+                color: isJsc ? "#a69c88" : "#9a9cb5",
               }}
             >
               · PT. Juara Entertainment Film
@@ -222,10 +235,12 @@ export async function GET(request: Request) {
               gap: "12px",
               fontSize: "17px",
               fontWeight: 700,
-              color: "#25F4EE",
+              color: accentColor,
             }}
           >
-            TikTok LIVE · Shop · Studio · KOL
+            {isJsc
+              ? "MCN · TAP · Live Selling · Affiliate"
+              : "TikTok LIVE · Shop · Studio · KOL"}
           </div>
         </div>
       </div>

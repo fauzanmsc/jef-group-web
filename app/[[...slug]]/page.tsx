@@ -27,6 +27,7 @@ import {
   FaqList,
 } from "../ui";
 import { Form, Finder } from "../forms";
+import { JscSubsite } from "../jsc-subsite";
 
 type Props = { params: Promise<{ slug?: string[] }> };
 
@@ -48,41 +49,73 @@ export async function generateMetadata({ params }: Props) {
   const unit = units[key];
 
   const isHome = path === "/";
+  const isJsc =
+    key === "jsc" || key.startsWith("jsc/") || key === "bisnis/mcn-tap";
+  const jscSub = key.startsWith("jsc/") ? key.slice(4) : "";
+
   const title = isHome
     ? "JEF Group | TikTok LIVE Creator Network & Creative Studio"
-    : `${name} | JEF Group`;
+    : isJsc
+      ? jscSub
+        ? `${name} | JEF Social Commerce (JSC)`
+        : "JEF Social Commerce (JSC) | Agency MCN & TAP TikTok Shop"
+      : `${name} | JEF Group`;
 
   const description = isHome
     ? "JEF Group (PT. Juara Entertainment Film) menghubungkan kreator dan brand melalui jaringan TikTok LIVE Entertainment, social commerce TikTok Shop, produksi studio kreatif, dan kolaborasi KOL."
-    : entry?.desc ||
-      service?.desc ||
-      unit?.summary ||
-      `${name} di JEF Group. Jelajahi program kreator TikTok LIVE, social commerce JSC, produksi studio kreatif, dan kolaborasi brand bersama PT. Juara Entertainment Film.`;
+    : isJsc
+      ? jscSub
+        ? `${name} di JEF Social Commerce (JSC). Pelajari program MCN & TAP TikTok Shop, kurasi sampel, video keranjang kuning, dan live selling bersama JSC.`
+        : "Website resmi JEF Social Commerce (JSC), bisnis agency MCN & TAP TikTok Shop yang menghubungkan kreator afiliasi dan seller lewat konten produk dan live selling."
+      : entry?.desc ||
+        service?.desc ||
+        unit?.summary ||
+        `${name} di JEF Group. Jelajahi program kreator TikTok LIVE, social commerce JSC, produksi studio kreatif, dan kolaborasi brand bersama PT. Juara Entertainment Film.`;
 
   const ogSection = isHome
     ? "TIKTOK LIVE ENTERTAINMENT"
-    : entry?.category ||
-      service?.tag ||
-      unit?.badge ||
-      (base && pages[base] ? pages[base] : "JEF GROUP");
+    : isJsc
+      ? jscSub
+        ? "JEF SOCIAL COMMERCE · " + name.toUpperCase()
+        : "JEF SOCIAL COMMERCE · MCN & TAP"
+      : entry?.category ||
+        service?.tag ||
+        unit?.badge ||
+        (base && pages[base] ? pages[base] : "JEF GROUP");
 
-  const ogTitle = isHome ? "Kreator Tumbuh. Brand Melesat." : name;
-  const ogImageUrl =
-    "/api/og?" +
-    new URLSearchParams({
-      title: ogTitle,
-      section: ogSection,
-      desc: description,
-    }).toString();
+  const ogTitle = isHome
+    ? "Kreator Tumbuh. Brand Melesat."
+    : isJsc
+      ? jscSub
+        ? name
+        : "JEF Social Commerce (JSC)"
+      : name;
+
+  const ogParams = new URLSearchParams({
+    title: ogTitle,
+    section: ogSection,
+    desc: description,
+  });
+  if (isJsc) ogParams.set("brand", "jsc");
+  const ogImageUrl = "/api/og?" + ogParams.toString();
 
   return {
     title,
     description,
+    ...(isJsc
+      ? {
+          icons: {
+            icon: "/images/logo/logomark-jsc.png",
+            shortcut: "/images/logo/logomark-jsc.png",
+            apple: "/images/logo/logomark-jsc.png",
+          },
+        }
+      : {}),
     alternates: { canonical: site ? site + path : undefined },
     openGraph: {
       title,
       description,
-      siteName: "JEF Group",
+      siteName: isJsc ? "JEF Social Commerce (JSC)" : "JEF Group",
       locale: "id_ID",
       type: entry ? "article" : "website",
       url: site ? site + path : path,
@@ -762,6 +795,9 @@ export default async function Page({ params }: Props) {
   const path = ((await params).slug || []).join("/");
   if (!Object.hasOwn(pages, path)) notFound();
   if (!path) return <Home />;
+  if (path === "jsc" || path === "bisnis/mcn-tap") return <JscSubsite />;
+  if (path.startsWith("jsc/"))
+    return <JscSubsite subpage={path.slice(4)} />;
   return (
     <div className="wrap inner">
       <div className="crumb">

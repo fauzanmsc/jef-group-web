@@ -209,6 +209,10 @@ export function Header() {
     return () => document.removeEventListener("pointerdown", click);
   }, []);
 
+  const isJscSubsite =
+    path === "/jsc" || path.startsWith("/jsc/") || path === "/bisnis/mcn-tap";
+  if (isJscSubsite) return null;
+
   return (
     <>
       <header
@@ -312,11 +316,21 @@ export function Header() {
           </div>
           <button
             type="button"
-            className="drawer-theme-pill"
+            role="switch"
+            aria-checked={theme === "light"}
+            aria-label={
+              theme === "dark" ? "Aktifkan mode terang" : "Aktifkan mode gelap"
+            }
+            className={"theme-switch" + (theme === "light" ? " is-light" : "")}
             onClick={toggleTheme}
           >
-            {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
-            <span>{theme === "dark" ? "Mode Terang" : "Mode Gelap"}</span>
+            <span className="switch-ico moon" aria-hidden="true">
+              <Moon size={12} />
+            </span>
+            <span className="switch-ico sun" aria-hidden="true">
+              <Sun size={12} />
+            </span>
+            <span className="switch-thumb" aria-hidden="true" />
           </button>
         </div>
 
@@ -438,6 +452,13 @@ export function Header() {
 }
 
 export function Footer() {
+  const path = usePathname();
+  if (
+    path === "/jsc" ||
+    path.startsWith("/jsc/") ||
+    path === "/bisnis/mcn-tap"
+  )
+    return null;
   return (
     <footer>
       <div className="wrap">
